@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+requireAdmin();
 
 $id = (int)($_GET['id'] ?? 0);
 $d = row(q('SELECT * FROM don_hang WHERE id = ?', [$id]));

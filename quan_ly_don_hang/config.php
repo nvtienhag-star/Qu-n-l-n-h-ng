@@ -12,6 +12,8 @@ $DB_NAME = 'qldonhang';
 try {
     $conn = new mysqli($DB_HOST, $DB_USER, $DB_PASS, $DB_NAME);
     $conn->set_charset('utf8mb4');
+    $stockColumn = $conn->query("SHOW COLUMNS FROM san_pham LIKE 'so_luong_ton'");
+    if (!$stockColumn->num_rows) $conn->query('ALTER TABLE san_pham ADD so_luong_ton INT NOT NULL DEFAULT 0 AFTER don_gia');
 } catch (mysqli_sql_exception $ex) {
     die('Không kết nối được MySQL: ' . $ex->getMessage() .
         '<br>Nếu chưa tạo database, hãy mở <a href="install.php">install.php</a> trước.');
@@ -43,6 +45,20 @@ function flash($msg = null) {
     if ($msg !== null) { $_SESSION['flash'] = $msg; return null; }
     if (isset($_SESSION['flash'])) { $m = $_SESSION['flash']; unset($_SESSION['flash']); return $m; }
     return null;
+}
+
+function requireAdmin() {
+    if (empty($_SESSION['admin_id']) || ($_SESSION['user_role'] ?? '') !== 'admin') {
+        header('Location: login.php');
+        exit;
+    }
+}
+
+function requireCustomer() {
+    if (empty($_SESSION['customer_id']) || ($_SESSION['user_role'] ?? '') !== 'khach_hang') {
+        header('Location: login.php');
+        exit;
+    }
 }
 
 function csrfToken() {

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+requireAdmin();
 
 $pageTitle = 'Báo cáo';
 $pageSubtitle = 'Theo dõi doanh thu, đơn hàng và sản phẩm nổi bật.';

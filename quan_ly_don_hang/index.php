@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+requireAdmin();
 
 $pageTitle = 'Tổng quan';
 $pageSubtitle = 'Xin chào! Đây là tình hình đơn hàng của cửa hàng hôm nay.';
@@ -29,6 +30,13 @@ for ($i = 6; $i >= 0; $i--) {
 
 require 'header.php';
 ?>
+<section class="sales-slider panel" aria-label="Gợi ý bán hàng">
+    <div class="sales-slide active"><div class="sales-slide-copy"><span class="sales-eyebrow">ORDERLY · GỢI Ý HÔM NAY</span><blockquote>“Mỗi đơn hàng được chăm chút là một lý do để khách quay lại.”</blockquote><p>Trải nghiệm tốt bắt đầu từ những chi tiết nhỏ.</p></div><div class="sales-art sales-art-one" aria-hidden="true"><span class="art-spark">✦</span><span class="art-box">O</span><span class="art-ring"></span></div></div>
+    <div class="sales-slide"><div class="sales-slide-copy"><span class="sales-eyebrow">ORDERLY · TRẢI NGHIỆM KHÁCH HÀNG</span><blockquote>“Bán hàng bắt đầu từ lời hứa, giữ khách bằng trải nghiệm.”</blockquote><p>Phản hồi nhanh, thông tin rõ ràng, giao hàng đúng hẹn.</p></div><div class="sales-art sales-art-two" aria-hidden="true"><span class="art-spark">✳</span><span class="art-chat">Xin chào!<br><b>Cảm ơn bạn.</b></span><span class="art-ring"></span></div></div>
+    <div class="sales-slide"><div class="sales-slide-copy"><span class="sales-eyebrow">ORDERLY · VẬN HÀNH HIỆU QUẢ</span><blockquote>“Hàng sẵn trong kho, đơn đi đúng lúc, khách vui nhận hàng.”</blockquote><p>Cập nhật tồn kho để luôn chủ động trong từng đơn bán.</p></div><div class="sales-art sales-art-three" aria-hidden="true"><span class="art-spark">↗</span><span class="art-bars"><i></i><i></i><i></i><i></i></span><span class="art-ring"></span></div></div>
+    <div class="sales-slider-controls"><span id="salesSlideLabel">01 / 03</span><button type="button" id="salesPrev" aria-label="Slide trước">‹</button><button type="button" id="salesNext" aria-label="Slide tiếp">›</button></div>
+</section>
+
 <section class="stats-grid">
     <article class="metric-card metric-blue"><div class="metric-top"><span class="metric-icon">▤</span><span class="metric-caption">Tất cả đơn hàng</span></div><strong><?= (int)$tk['tong'] ?></strong><small><?= (int)$tk['hom_nay'] ?> đơn được tạo hôm nay</small></article>
     <article class="metric-card metric-amber"><div class="metric-top"><span class="metric-icon">◷</span><span class="metric-caption">Chờ xử lý</span></div><strong><?= (int)$tk['cho'] ?></strong><a href="orders.php?status=cho_xu_ly">Cần được xác nhận <span>→</span></a></article>
@@ -82,4 +90,7 @@ require 'header.php';
         </tbody>
     </table></div>
 </section>
+<script>
+(()=>{const slides=[...document.querySelectorAll('.sales-slide')];if(!slides.length)return;let current=0;const label=document.getElementById('salesSlideLabel');function show(n){current=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===current));label.textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')}document.getElementById('salesPrev').addEventListener('click',()=>show(current-1));document.getElementById('salesNext').addEventListener('click',()=>show(current+1));let timer=setInterval(()=>show(current+1),6500);document.querySelector('.sales-slider').addEventListener('mouseenter',()=>clearInterval(timer));document.querySelector('.sales-slider').addEventListener('mouseleave',()=>timer=setInterval(()=>show(current+1),6500))})();
+</script>
 <?php require 'footer.php'; ?>

@@ -33,6 +33,7 @@ $ordersActive = in_array($currentPage, ['orders.php', 'view.php', 'edit.php'], t
             <a class="nav-link <?= $ordersActive ? 'active' : '' ?>" href="orders.php"><span class="nav-icon">▤</span><span>Đơn hàng</span><span class="nav-count"><?= array_sum($statusCounts) ?></span></a>
             <a class="nav-link <?= $currentPage === 'add.php' ? 'active' : '' ?>" href="add.php"><span class="nav-icon">＋</span><span>Tạo đơn hàng</span></a>
             <a class="nav-link <?= $currentPage === 'customers.php' ? 'active' : '' ?>" href="customers.php"><span class="nav-icon">♙</span><span>Khách hàng</span></a>
+            <a class="nav-link <?= $currentPage === 'products.php' ? 'active' : '' ?>" href="products.php"><span class="nav-icon">▣</span><span>Sản phẩm</span></a>
             <a class="nav-link <?= $currentPage === 'reports.php' ? 'active' : '' ?>" href="reports.php"><span class="nav-icon">▥</span><span>Báo cáo</span></a>
         </nav>
 
@@ -59,6 +60,8 @@ $ordersActive = in_array($currentPage, ['orders.php', 'view.php', 'edit.php'], t
                 <div class="breadcrumb"><span>Quản lý bán hàng</span><b>/</b><strong><?= e($pageTitle) ?></strong></div>
             </div>
             <div class="topbar-actions">
+
+                <a class="btn btn-light" href="logout.php">Đăng xuất</a>
                 <span class="today-label"><?= date('d/m/Y') ?></span>
                 <a href="add.php" class="btn btn-primary top-create"><span>＋</span> Tạo đơn mới</a>
             </div>

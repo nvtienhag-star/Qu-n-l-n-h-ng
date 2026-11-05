@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+requireAdmin();
 
 $search = trim($_GET['q'] ?? '');
 $status = $_GET['status'] ?? '';

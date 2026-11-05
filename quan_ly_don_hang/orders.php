@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+requireAdmin();
 
 $pageTitle = 'Đơn hàng';
 $pageSubtitle = 'Tìm kiếm, theo dõi và cập nhật toàn bộ đơn hàng.';
@@ -31,8 +32,8 @@ require 'header.php';
 ?>
 <section class="panel orders-panel">
     <form method="get" class="toolbar-filter">
-        <label class="search-box"><span>⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Tìm mã đơn, khách hàng, SĐT..."></label>
-        <select name="status" aria-label="Lọc theo trạng thái">
+        <label class="search-box"><span>⌕</span><input id="orderSearch" type="search" name="q" value="<?= e($search) ?>" placeholder="Tìm mã đơn, khách hàng, SĐT..."></label>
+        <select id="orderStatus" name="status" aria-label="Lọc theo trạng thái">
             <option value="">Tất cả trạng thái</option>
             <?php foreach ($TRANG_THAI as $key => $label): ?><option value="<?= e($key) ?>" <?= $status === $key ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
         </select>
@@ -41,10 +42,10 @@ require 'header.php';
         <a href="export.php?<?= e($queryString) ?>" class="btn btn-light export-btn">↓ Xuất CSV</a>
     </form>
 
-    <div class="table-meta"><span>Hiển thị <strong><?= $total ? $offset + 1 : 0 ?>–<?= min($offset + $limit, $total) ?></strong> trong <strong><?= $total ?></strong> đơn hàng</span><a href="add.php" class="btn btn-primary btn-compact">＋ Tạo đơn mới</a></div>
+    <div class="table-meta"><span>Hiển thị <strong><?= $total ? $offset + 1 : 0 ?>–<?= min($offset + $limit, $total) ?></strong> trong <strong><?= $total ?></strong> đơn hàng</span><a href="add.php" class="btn btn-primary btn-compact">+ Tạo đơn mới</a></div>
     <div class="table-scroll"><table class="data-table orders-table">
         <thead><tr><th>Mã đơn hàng</th><th>Khách hàng</th><th>Sản phẩm</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-        <tbody>
+        <tbody id="ordersBody">
         <?php if (!$orders): ?><tr><td colspan="7" class="empty-state">Không tìm thấy đơn hàng phù hợp.</td></tr><?php endif; ?>
         <?php foreach ($orders as $order): ?>
             <tr>
@@ -67,4 +68,12 @@ require 'header.php';
     <?php for ($p = max(1, $page - 2); $p <= min($pages, $page + 2); $p++): ?><a href="?<?= e($queryString) ?>&page=<?= $p ?>" class="<?= $p === $page ? 'on' : '' ?>"><?= $p ?></a><?php endfor; ?>
     <?php if ($page < $pages): ?><a href="?<?= e($queryString) ?>&page=<?= $page + 1 ?>" aria-label="Trang sau">›</a><?php endif; ?>
 </nav><?php endif; ?>
+
+<script>
+(() => {
+ const input=document.getElementById('orderSearch'), status=document.getElementById('orderStatus'), body=document.getElementById('ordersBody'); if(!input||!body)return; let timer;
+ async function search(){const params=new URLSearchParams({q:input.value,status:status.value});const response=await fetch('ajax.php?type=orders&'+params);if(!response.ok)return;const data=await response.json();body.replaceChildren();if(!data.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.className='empty-state';td.textContent='Không tìm thấy đơn hàng phù hợp.';tr.append(td);body.append(tr);return;}const labels=<?= json_encode($TRANG_THAI, JSON_UNESCAPED_UNICODE) ?>;for(const o of data){const tr=document.createElement('tr');for(const value of [o.ma_don,o.ten_khach+' · '+o.sdt,o.san_pham+' · SL: '+o.so_luong,new Date(o.ngay_dat).toLocaleDateString('vi-VN'),new Intl.NumberFormat('vi-VN').format(o.so_luong*o.don_gia)+' ₫']){const td=document.createElement('td');td.textContent=String(value??'');tr.append(td);}const td=document.createElement('td'),badge=document.createElement('span');badge.className='badge '+o.trang_thai;badge.textContent=labels[o.trang_thai]||o.trang_thai;td.append(badge);tr.append(td);const action=document.createElement('td'),link=document.createElement('a');link.className='icon-action';link.href='view.php?id='+encodeURIComponent(o.id);link.textContent='→';action.append(link);tr.append(action);body.append(tr);}}
+ input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,250)});status.addEventListener('change',search);
+})();
+</script>
 <?php require 'footer.php'; ?>

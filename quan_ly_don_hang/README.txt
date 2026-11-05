@@ -1,18 +1,34 @@
 ORDERLY - QUẢN LÝ ĐƠN HÀNG
 
-CHẠY ỨNG DỤNG
-1. Đảm bảo dịch vụ MySQL80 đang chạy.
-2. Chạy start-server.bat trong thư mục này.
-3. Mở http://localhost:8000/install.php một lần để tạo database và dữ liệu mẫu.
-4. Mở http://localhost:8000/ để vào trang tổng quan.
+CÀI ĐẶT
+1. Đảm bảo dịch vụ MySQL đang chạy.
+2. Cập nhật tài khoản MySQL trong config.php và install.php nếu cần.
+3. Chạy start-server.bat.
+4. Mở http://localhost:8000/install.php một lần để tạo/cập nhật database và dữ liệu mẫu.
+5. Khách đăng nhập tại http://localhost:8000/login.php để đặt hàng, theo dõi hoặc hủy đơn trong khu vực khách hàng.
+6. Cả hai vai đăng nhập tại http://localhost:8000/login.php; hệ thống tự chuyển theo vai trò.
+7. Admin mở tab Sản phẩm để nhập số lượng tồn kho ban đầu; đơn đặt hàng sẽ trừ kho và đơn bị hủy sẽ nhập lại kho.
 
-TÀI KHOẢN DATABASE
-Thông tin kết nối hiện tại nằm trong config.php và install.php.
-Nếu đổi tài khoản/mật khẩu MySQL, cập nhật cả hai file.
+TÀI KHOẢN ADMIN MẶC ĐỊNH
+Tên đăng nhập: admin
+Mật khẩu: admin12345
+
+TÀI KHOẢN KHÁCH THỬ NGHIỆM
+Tên đăng nhập: KH01
+Mật khẩu: 1
+
+CẤU TRÚC DATABASE (5 BẢNG)
+- don_hang: thông tin và trạng thái đơn.
+- khach_hang: hồ sơ liên hệ được liên kết với tài khoản khách.
+- san_pham: sản phẩm khách có thể đặt.
+- chi_tiet_don_hang: sản phẩm, số lượng và giá tại thời điểm đặt.
+- nguoi_dung: tài khoản admin/khách, phân quyền bằng vai_tro, mật khẩu lưu dạng hash.
 
 CHỨC NĂNG
-- Tổng quan doanh thu, đơn mới và biểu đồ 7 ngày.
-- Tìm kiếm, lọc, xem, thêm, sửa và xóa đơn hàng.
-- Quản lý danh sách khách hàng.
-- Báo cáo theo tháng và sản phẩm nổi bật.
-- Xuất danh sách đơn hàng thành CSV.
+- Khách đăng nhập để đặt hàng, theo dõi đơn và hủy đơn đang chờ xử lý.
+- Admin quản lý đơn và sản phẩm; tìm kiếm, cập nhật tồn kho, giá, trạng thái bán bằng Ajax.
+- Dashboard, khách hàng, báo cáo và xuất CSV dành cho admin.
+- Giao diện dùng font Arial (sans-serif).
+
+CƠ SỞ DỮ LIỆU CŨ
+Chạy lại install.php để bổ sung các bảng mới và chuyển thông tin đơn/khách/sản phẩm hiện có. Các đơn hàng cũ được giữ lại.
