@@ -1,5 +1,5 @@
         </main>
-        <footer class="site-footer"><span>Orderly · Quản lý đơn hàng</span><span>Được xây dựng bằng PHP và MySQL</span></footer>
+        <footer class="site-footer"><span>Orderly · Quản lý đơn hàng</span><span>Được xây dựng bằng PHP và SQLite</span></footer>
     </div>
 </div>
 <script>

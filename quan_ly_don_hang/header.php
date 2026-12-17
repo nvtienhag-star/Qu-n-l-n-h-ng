@@ -48,7 +48,7 @@ $ordersActive = in_array($currentPage, ['orders.php', 'view.php', 'edit.php'], t
 
         <div class="sidebar-bottom">
             <div class="online-dot"></div>
-            <div><strong>Hệ thống đang hoạt động</strong><small>PHP · MySQL</small></div>
+            <div><strong>Hệ thống đang hoạt động</strong><small>PHP · SQLite</small></div>
         </div>
     </aside>
 

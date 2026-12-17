@@ -4,14 +4,14 @@ requireAdmin();
 
 $pageTitle = 'Báo cáo';
 $pageSubtitle = 'Theo dõi doanh thu, đơn hàng và sản phẩm nổi bật.';
-$monthRows = rows(q("SELECT DATE_FORMAT(ngay_dat, '%Y-%m') AS thang,
+$monthRows = rows(q("SELECT strftime('%Y-%m', ngay_dat) AS thang,
     COUNT(*) AS so_don,
     COALESCE(SUM(CASE WHEN trang_thai <> 'da_huy' THEN so_luong * don_gia ELSE 0 END), 0) AS doanhthu,
     COALESCE(SUM(trang_thai = 'hoan_thanh'), 0) AS hoan_thanh,
     COALESCE(SUM(trang_thai = 'da_huy'), 0) AS da_huy
     FROM don_hang
-    WHERE ngay_dat >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 5 MONTH), '%Y-%m-01')
-    GROUP BY DATE_FORMAT(ngay_dat, '%Y-%m') ORDER BY thang DESC"));
+    WHERE date(ngay_dat) >= date('now', 'start of month', '-5 months')
+    GROUP BY strftime('%Y-%m', ngay_dat) ORDER BY thang DESC"));
 $monthsByKey = [];
 foreach ($monthRows as $monthRow) $monthsByKey[$monthRow['thang']] = $monthRow;
 $months = [];
@@ -29,7 +29,7 @@ $summary = row(q("SELECT COUNT(*) AS tong_don,
     COALESCE(SUM(CASE WHEN trang_thai <> 'da_huy' THEN so_luong * don_gia ELSE 0 END), 0) AS doanhthu,
     COALESCE(SUM(trang_thai = 'hoan_thanh'), 0) AS hoan_thanh,
     COALESCE(SUM(trang_thai = 'da_huy'), 0) AS da_huy
-    FROM don_hang WHERE ngay_dat >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"));
+    FROM don_hang WHERE date(ngay_dat) >= date('now', 'start of month')"));
 
 require 'header.php';
 ?>

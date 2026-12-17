@@ -9,13 +9,13 @@ $tk = row(q("SELECT COUNT(*) AS tong,
     COALESCE(SUM(trang_thai = 'cho_xu_ly'), 0) AS cho,
     COALESCE(SUM(trang_thai = 'dang_giao'), 0) AS dang_giao,
     COALESCE(SUM(trang_thai = 'hoan_thanh'), 0) AS hoan_thanh,
-    COALESCE(SUM(DATE(ngay_dat) = CURDATE()), 0) AS hom_nay
+    COALESCE(SUM(date(ngay_dat) = date('now','localtime')), 0) AS hom_nay
     FROM don_hang"));
 $recentOrders = rows(q('SELECT * FROM don_hang ORDER BY id DESC LIMIT 6'));
 
 $weeklyRows = rows(q("SELECT DATE(ngay_dat) AS ngay,
     COALESCE(SUM(CASE WHEN trang_thai <> 'da_huy' THEN so_luong * don_gia ELSE 0 END), 0) AS doanhthu
-    FROM don_hang WHERE ngay_dat >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+    FROM don_hang WHERE date(ngay_dat) >= date('now','localtime','-6 days')
     GROUP BY DATE(ngay_dat)"));
 $revenueByDay = [];
 foreach ($weeklyRows as $dayRow) $revenueByDay[$dayRow['ngay']] = (float)$dayRow['doanhthu'];

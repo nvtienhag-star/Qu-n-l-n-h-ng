@@ -1,22 +1,20 @@
 <?php
 session_start();
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// ====== SỬA THÔNG TIN MYSQL CỦA BẠN Ở ĐÂY ======
-$DB_HOST = 'localhost';
-$DB_USER = 'root';
-$DB_PASS = 'admin123';      // mật khẩu root MySQL đã đặt lại
-$DB_NAME = 'qldonhang';
-// ================================================
+$DB_FILE = __DIR__ . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'qldonhang.sqlite';
 
 try {
-    $conn = new mysqli($DB_HOST, $DB_USER, $DB_PASS, $DB_NAME);
-    $conn->set_charset('utf8mb4');
-    $stockColumn = $conn->query("SHOW COLUMNS FROM san_pham LIKE 'so_luong_ton'");
-    if (!$stockColumn->num_rows) $conn->query('ALTER TABLE san_pham ADD so_luong_ton INT NOT NULL DEFAULT 0 AFTER don_gia');
-} catch (mysqli_sql_exception $ex) {
-    die('Không kết nối được MySQL: ' . $ex->getMessage() .
-        '<br>Nếu chưa tạo database, hãy mở <a href="install.php">install.php</a> trước.');
+    $conn = new PDO('sqlite:' . $DB_FILE, null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+    $conn->exec('PRAGMA foreign_keys = ON');
+    $conn->exec('PRAGMA busy_timeout = 5000');
+} catch (PDOException $ex) {
+    http_response_code(500);
+    die('Khong mo duoc SQLite: ' . htmlspecialchars($ex->getMessage(), ENT_QUOTES, 'UTF-8') .
+        '<br>Hay chay <a href="install.php">install.php</a> va kiem tra PHP co extension pdo_sqlite.');
 }
 
 $TRANG_THAI = [
@@ -26,17 +24,15 @@ $TRANG_THAI = [
     'da_huy'     => 'Đã hủy',
 ];
 
-// Chạy câu lệnh có tham số (prepared statement)
 function q($sql, $params = []) {
     global $conn;
     $st = $conn->prepare($sql);
-    if ($params) $st->bind_param(str_repeat('s', count($params)), ...$params);
-    $st->execute();
+    $st->execute(array_values($params));
     return $st;
 }
-function rows($st) { return $st->get_result()->fetch_all(MYSQLI_ASSOC); }
-function row($st)  { return $st->get_result()->fetch_assoc(); }
-function val($st)  { $r = $st->get_result()->fetch_row(); return $r ? $r[0] : null; }
+function rows($st) { return $st->fetchAll(); }
+function row($st)  { return $st->fetch() ?: null; }
+function val($st)  { $r = $st->fetch(PDO::FETCH_NUM); return $r ? $r[0] : null; }
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function money($n) { return number_format((float)$n, 0, ',', '.') . ' đ'; }
